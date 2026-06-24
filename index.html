@@ -10,6 +10,9 @@
     <meta name="description" content="SOINSPA - رفيقك الصحي اليومي لكبار السن">
     <title>SOINSPA | مسار الصحة للمسن</title>
 
+    <!-- Favicon (ملف أيقونة التطبيق) -->
+    <link rel="icon" type="image/png" href="favicon.png">
+
     <!-- Bootstrap 5 RTL -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css">
     <!-- Tailwind CSS -->
@@ -47,6 +50,35 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- PWA Manifest (يتم إنشاؤه فوراً لضمان اكتشاف المتصفح) -->
+    <script>
+        (function() {
+            const manifest = {
+                name: 'SOINSPA - مسار الصحة للمسن',
+                short_name: 'SOINSPA',
+                description: 'تطبيق متابعة صحية شاملة لكبار السن',
+                start_url: '.',
+                display: 'standalone',
+                display_override: ['standalone', 'minimal-ui'],
+                background_color: '#0d7c7a',
+                theme_color: '#0d7c7a',
+                orientation: 'portrait-primary',
+                lang: 'ar',
+                dir: 'rtl',
+                icons: [{
+                    src: 'favicon.png',
+                    sizes: '512x512',
+                    type: 'image/png',
+                    purpose: 'any maskable'
+                }]
+            };
+            const link = document.createElement('link');
+            link.rel = 'manifest';
+            link.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
+            document.head.appendChild(link);
+        })();
+    </script>
 
     <style>
         :root {
@@ -906,11 +938,9 @@
                 setTimeout(() => showOnboarding('welcome'), 2400);
             } else {
                 document.getElementById('user-name-display').textContent = appState.profile.fullName;
-                document.getElementById('user-name-display').textContent = appState.profile.fullName;
             }
 
             registerServiceWorker();
-            setupPWAManifest();
         }
 
         // ==================== التخزين المحلي ====================
@@ -1338,37 +1368,7 @@
             setTimeout(() => { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 2500);
         }
 
-        // ==================== PWA ====================
-        function setupPWAManifest() {
-            const manifestData = {
-                name: 'SOINSPA - مسار الصحة للمسن',
-                short_name: 'SOINSPA',
-                description: 'تطبيق متابعة صحية شاملة لكبار السن',
-                start_url: '.',
-                display: 'standalone',
-                background_color: '#0d7c7a',
-                theme_color: '#0d7c7a',
-                orientation: 'portrait-primary',
-                lang: 'ar',
-                dir: 'rtl',
-                icons: [
-                    { src: 'data:image/svg+xml,' + encodeURIComponent(
-                            '<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#0d7c7a"/><text x="96" y="115" text-anchor="middle" font-size="95" fill="white">+</text></svg>'
-                            ), sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
-                    { src: 'data:image/svg+xml,' + encodeURIComponent(
-                            '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" rx="100" fill="#0d7c7a"/><text x="256" y="310" text-anchor="middle" font-size="260" fill="white">+</text></svg>'
-                            ), sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
-                ]
-            };
-            const blob = new Blob([JSON.stringify(manifestData)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            let link = document.querySelector('link[rel="manifest"]');
-            if (!link) { link = document.createElement('link');
-                link.rel = 'manifest';
-                document.head.appendChild(link); }
-            link.href = url;
-        }
-
+        // ==================== PWA Service Worker ====================
         function registerServiceWorker() {
             if ('serviceWorker' in navigator) {
                 const swCode = `
@@ -1378,7 +1378,9 @@
                 self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(fr=>{if(fr&&fr.status===200){const rc=fr.clone();caches.open(CACHE).then(c=>c.put(e.request,rc));}return fr;})));});`;
                 const blob = new Blob([swCode], { type: 'application/javascript' });
                 const url = URL.createObjectURL(blob);
-                navigator.serviceWorker.register(url).then(r => console.log('SW مسجل')).catch(() => {});
+                navigator.serviceWorker.register(url)
+                    .then(reg => console.log('✅ Service Worker مسجل بنجاح'))
+                    .catch(err => console.log('⚠️ تعذر تسجيل Service Worker:', err.message));
             }
         }
 
